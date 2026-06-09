@@ -1,1 +1,0 @@
-# Blowout-Pro-Hair-Care-Planner

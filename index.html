@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blowout Pro — Hair Care Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#2C1A20;
+  --rose-deep:#C05070;
+  --rose-mid:#E07090;
+  --rose-light:#F5B8CB;
+  --blush:#FDEEF3;
+  --cream:#FDF8FA;
+  --petal:#FFF0F5;
+  --glass:rgba(255,255,255,0.72);
+  --glass2:rgba(253,238,243,0.85);
+  --shadow:0 8px 32px rgba(192,80,112,0.13);
+  --shadow-sm:0 2px 12px rgba(192,80,112,0.10);
+}
+
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;overflow-x:hidden}
+
+/* ── LOADER ── */
+#loader{position:fixed;inset:0;background:linear-gradient(160deg,#fce4ec,#f8bbd0,#fce4ec);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s ease}
+#loader.hide{opacity:0;pointer-events:none}
+.loader-curl{font-size:52px;animation:spin 1.4s ease-in-out infinite}
+.loader-text{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--rose-deep);margin-top:14px;letter-spacing:1px}
+@keyframes spin{0%,100%{transform:rotate(-15deg) scale(1)}50%{transform:rotate(15deg) scale(1.15)}}
+
+/* ── FLOATING PETALS ── */
+.petal-bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.petal{position:absolute;font-size:14px;opacity:0.22;animation:fall linear infinite}
+@keyframes fall{0%{transform:translateY(-20px) rotate(0deg);opacity:0.22}100%{transform:translateY(110vh) rotate(360deg);opacity:0}}
+
+/* ── HERO ── */
+.hero{position:relative;z-index:1;padding:56px 24px 48px;text-align:center;background:linear-gradient(175deg,#fff0f5 0%,#fce4ec 50%,#f8bbd0 100%);overflow:hidden}
+.hero-ring{position:absolute;border-radius:50%;border:1px solid rgba(192,80,112,0.12)}
+.hero-ring.r1{width:260px;height:260px;top:-80px;right:-60px}
+.hero-ring.r2{width:180px;height:180px;bottom:-50px;left:-40px}
+.hero-ring.r3{width:120px;height:120px;top:20px;left:10px;border-color:rgba(192,80,112,0.07)}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:6px;background:var(--glass);backdrop-filter:blur(8px);border:1px solid rgba(192,80,112,0.2);color:var(--rose-deep);font-size:10px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;padding:7px 16px;border-radius:30px;margin-bottom:22px;animation:fadeUp .6s .3s both}
+.hero-title{font-family:'Cormorant Garamond',serif;font-size:42px;font-weight:300;color:var(--ink);line-height:1.1;margin-bottom:6px;animation:fadeUp .6s .45s both}
+.hero-title em{font-style:italic;font-weight:600;color:var(--rose-deep)}
+.hero-sub{font-size:13px;color:#9a6070;font-weight:300;line-height:1.7;max-width:280px;margin:0 auto 28px;animation:fadeUp .6s .55s both}
+.hero-stats{display:flex;justify-content:center;gap:28px;animation:fadeUp .6s .65s both}
+.stat{text-align:center}
+.stat-num{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;color:var(--rose-deep);line-height:1}
+.stat-label{font-size:10px;color:#b07080;letter-spacing:1px;text-transform:uppercase;margin-top:3px}
+.stat-divider{width:1px;background:rgba(192,80,112,0.2)}
+
+/* ── NAV TABS ── */
+.nav-wrap{position:sticky;top:0;z-index:100;background:var(--glass2);backdrop-filter:blur(16px);border-bottom:1px solid rgba(192,80,112,0.12);padding:0 16px}
+.nav-tabs{display:flex;gap:0;overflow-x:auto;scrollbar-width:none}
+.nav-tabs::-webkit-scrollbar{display:none}
+.nav-tab{flex:0 0 auto;padding:14px 16px;font-size:12px;font-weight:500;color:#b07080;border-bottom:2px solid transparent;cursor:pointer;transition:all .25s;white-space:nowrap;letter-spacing:.3px}
+.nav-tab.active{color:var(--rose-deep);border-bottom-color:var(--rose-deep)}
+
+/* ── PAGES ── */
+.page{display:none;animation:fadeUp .4s ease both}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── COMMON SECTION ── */
+.s{padding:24px 20px;border-bottom:1px solid rgba(192,80,112,0.08)}
+.s-head{margin-bottom:18px}
+.s-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--ink)}
+.s-sub{font-size:12px;color:#b07080;margin-top:3px;line-height:1.5}
+
+/* ── PROBLEM CARD ── */
+.problem-grid{display:flex;flex-direction:column;gap:12px}
+.problem-card{background:var(--glass);backdrop-filter:blur(8px);border:1.5px solid rgba(192,80,112,0.13);border-radius:18px;overflow:hidden;transition:all .3s;cursor:pointer}
+.problem-card.open{border-color:var(--rose-mid);box-shadow:var(--shadow)}
+.pc-header{display:flex;align-items:center;gap:14px;padding:16px 18px}
+.pc-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;background:linear-gradient(135deg,#fce4ec,#f8bbd0)}
+.pc-info{flex:1}
+.pc-name{font-size:14px;font-weight:600}
+.pc-hint{font-size:11px;color:#b07080;margin-top:2px}
+.pc-arrow{font-size:12px;color:var(--rose-mid);transition:transform .3s}
+.problem-card.open .pc-arrow{transform:rotate(180deg)}
+.pc-body{max-height:0;overflow:hidden;transition:max-height .4s ease}
+.problem-card.open .pc-body{max-height:400px}
+.pc-inner{padding:0 18px 18px}
+.severity-row{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.sev-label{font-size:12px;color:#9a6070;width:70px;flex-shrink:0}
+.sev-dots{display:flex;gap:6px}
+.sev-dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--rose-light);background:white;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;font-size:10px}
+.sev-dot.active{background:var(--rose-deep);border-color:var(--rose-deep);color:white}
+.fix-list{background:var(--petal);border-radius:12px;padding:12px 14px}
+.fix-title{font-size:11px;font-weight:600;color:var(--rose-deep);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+.fix-item{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--ink);margin-bottom:6px;line-height:1.5}
+.fix-item:last-child{margin-bottom:0}
+.fix-dot{width:5px;height:5px;border-radius:50%;background:var(--rose-mid);flex-shrink:0;margin-top:5px}
+
+/* ── ROUTINE BUILDER ── */
+.routine-steps{display:flex;flex-direction:column;gap:0}
+.r-step{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid rgba(192,80,112,0.07);position:relative;cursor:pointer}
+.r-step:last-child{border-bottom:none}
+.r-step-left{display:flex;flex-direction:column;align-items:center}
+.r-num{width:32px;height:32px;border-radius:50%;border:2px solid var(--rose-light);background:white;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:600;color:var(--rose-deep);flex-shrink:0;transition:all .3s}
+.r-step.done .r-num{background:var(--rose-deep);border-color:var(--rose-deep);color:white;transform:scale(1.08)}
+.r-line{flex:1;width:2px;background:linear-gradient(to bottom,var(--rose-light),transparent);margin-top:4px}
+.r-step:last-child .r-line{display:none}
+.r-content{flex:1;padding-top:4px}
+.r-name{font-size:14px;font-weight:500;transition:color .2s}
+.r-step.done .r-name{color:var(--rose-deep)}
+.r-desc{font-size:12px;color:#b07080;margin-top:3px;line-height:1.5}
+.r-tag{display:inline-block;font-size:10px;padding:3px 10px;border-radius:20px;margin-top:6px;background:var(--blush);color:var(--rose-deep);font-weight:500;letter-spacing:.3px}
+.r-step.done .r-tag{background:rgba(192,80,112,0.12)}
+.r-check{position:absolute;right:0;top:18px;width:22px;height:22px;border-radius:7px;border:2px solid var(--rose-light);background:white;display:flex;align-items:center;justify-content:center;transition:all .3s}
+.r-step.done .r-check{background:var(--rose-deep);border-color:var(--rose-deep)}
+.r-check-icon{font-size:11px;color:white;opacity:0;transition:opacity .2s}
+.r-step.done .r-check-icon{opacity:1}
+
+/* ── WEEKLY CALENDAR ── */
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:20px}
+.day-cell{aspect-ratio:1;border-radius:14px;border:1.5px solid rgba(192,80,112,0.13);background:white;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+.day-cell.today{border-color:var(--rose-mid);background:linear-gradient(135deg,#fce4ec,#f8bbd0)}
+.day-cell.has-data::after{content:'';position:absolute;bottom:5px;width:4px;height:4px;border-radius:50%;background:var(--rose-deep)}
+.day-cell.wash{background:linear-gradient(135deg,var(--rose-light),var(--rose-mid));border-color:var(--rose-mid)}
+.day-name{font-size:9px;font-weight:600;color:#b07080;letter-spacing:.5px;text-transform:uppercase}
+.day-cell.today .day-name,.day-cell.wash .day-name{color:var(--rose-deep)}
+.day-cell.wash .day-name{color:white}
+.day-num{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;color:var(--ink);line-height:1.1}
+.day-cell.wash .day-num{color:white}
+
+.wash-legend{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:#9a6070}
+.legend-dot{width:10px;height:10px;border-radius:3px}
+
+/* ── MOISTURE METER ── */
+.moisture-display{text-align:center;padding:24px 20px;background:linear-gradient(135deg,var(--petal),var(--blush));border-radius:20px;margin-bottom:16px;position:relative;overflow:hidden}
+.moisture-ring-wrap{position:relative;width:140px;height:140px;margin:0 auto 16px}
+.moisture-svg{width:140px;height:140px;transform:rotate(-90deg)}
+.moisture-track{fill:none;stroke:#f8bbd0;stroke-width:10}
+.moisture-fill{fill:none;stroke:url(#mGrad);stroke-width:10;stroke-linecap:round;stroke-dasharray:352;stroke-dashoffset:352;transition:stroke-dashoffset .8s cubic-bezier(.4,0,.2,1)}
+.moisture-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.moisture-pct{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:600;color:var(--rose-deep);line-height:1}
+.moisture-word{font-size:11px;color:#b07080;letter-spacing:1px;text-transform:uppercase;margin-top:3px}
+.moisture-title{font-size:13px;font-weight:500;color:var(--ink)}
+.moisture-sub{font-size:11px;color:#b07080;margin-top:4px}
+.moisture-sliders{display:flex;flex-direction:column;gap:14px}
+.ms-row{display:flex;flex-direction:column;gap:6px}
+.ms-top{display:flex;justify-content:space-between;align-items:center}
+.ms-label{font-size:12px;font-weight:500}
+.ms-val{font-size:13px;font-weight:600;color:var(--rose-deep)}
+input[type=range]{-webkit-appearance:none;width:100%;height:5px;border-radius:3px;background:linear-gradient(to right,var(--rose-mid) var(--pct,50%),#f0d5db var(--pct,50%));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:white;border:3px solid var(--rose-mid);cursor:pointer;box-shadow:0 2px 8px rgba(192,80,112,.3);transition:transform .15s}
+input[type=range]::-webkit-slider-thumb:active{transform:scale(1.2)}
+
+/* ── PRODUCT LOG ── */
+.product-cards{display:flex;flex-direction:column;gap:10px}
+.prod-card{background:white;border:1.5px solid rgba(192,80,112,.12);border-radius:18px;padding:16px;transition:all .25s}
+.prod-card:focus-within{border-color:var(--rose-mid);box-shadow:var(--shadow-sm)}
+.prod-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.prod-icon{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#fce4ec,#f8bbd0);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.prod-meta{flex:1}
+.prod-name{font-size:13px;font-weight:600}
+.prod-cat{font-size:11px;color:#b07080}
+.prod-stars{display:flex;gap:3px}
+.prod-star{font-size:18px;color:#f0d0d8;cursor:pointer;transition:all .15s;line-height:1}
+.prod-star.lit{color:var(--rose-deep);transform:scale(1.1)}
+.prod-input{width:100%;border:1.5px solid rgba(192,80,112,.15);border-radius:12px;padding:10px 14px;font-family:'Inter',sans-serif;font-size:12px;color:var(--ink);background:var(--petal);outline:none;transition:border-color .2s}
+.prod-input::placeholder{color:#d4a0aa}
+.prod-input:focus{border-color:var(--rose-mid)}
+
+/* ── JOURNAL ── */
+.mood-row{display:flex;gap:8px;margin-bottom:20px}
+.mood-btn{flex:1;padding:12px 6px;border-radius:14px;border:1.5px solid rgba(192,80,112,.15);background:white;text-align:center;cursor:pointer;transition:all .2s}
+.mood-btn.sel{background:linear-gradient(135deg,#fce4ec,#f8bbd0);border-color:var(--rose-mid)}
+.mood-emoji{font-size:22px;display:block;margin-bottom:4px}
+.mood-label{font-size:10px;color:#b07080;font-weight:500}
+.mood-btn.sel .mood-label{color:var(--rose-deep)}
+.journal-box{width:100%;min-height:120px;border:1.5px solid rgba(192,80,112,.15);border-radius:16px;padding:16px;font-family:'Inter',sans-serif;font-size:13px;color:var(--ink);background:white;resize:none;outline:none;line-height:1.8;transition:border-color .2s}
+.journal-box:focus{border-color:var(--rose-mid)}
+.journal-box::placeholder{color:#d4a0aa;font-style:italic}
+.char-count{text-align:right;font-size:11px;color:#c4929a;margin-top:6px}
+
+/* ── PROGRESS PAGE ── */
+.progress-hero{background:linear-gradient(135deg,var(--petal),var(--blush));border-radius:20px;padding:24px;margin-bottom:16px;text-align:center}
+.streak-num{font-family:'Cormorant Garamond',serif;font-size:64px;font-weight:300;color:var(--rose-deep);line-height:1}
+.streak-label{font-size:12px;color:#b07080;letter-spacing:1.5px;text-transform:uppercase;margin-top:4px}
+.streak-sub{font-size:13px;color:#9a6070;margin-top:8px}
+.week-bars{display:flex;gap:8px;align-items:flex-end;height:80px;margin-top:20px}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}
+.bar-bg{flex:1;width:100%;background:#fce4ec;border-radius:6px;position:relative;overflow:hidden}
+.bar-fill{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top,var(--rose-deep),var(--rose-light));border-radius:6px;transition:height .6s cubic-bezier(.4,0,.2,1)}
+.bar-day{font-size:9px;color:#b07080;font-weight:600;letter-spacing:.5px}
+.achievements{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.ach-card{background:white;border:1.5px solid rgba(192,80,112,.12);border-radius:16px;padding:16px;text-align:center;transition:all .3s}
+.ach-card.unlocked{background:linear-gradient(135deg,#fce4ec,#f8bbd0);border-color:var(--rose-mid)}
+.ach-card.locked{opacity:.5}
+.ach-icon{font-size:28px;margin-bottom:8px}
+.ach-name{font-size:12px;font-weight:600;color:var(--ink)}
+.ach-desc{font-size:10px;color:#b07080;margin-top:3px}
+
+/* ── SAVE BTN ── */
+.save-wrap{padding:20px}
+.save-btn{width:100%;padding:18px;background:linear-gradient(135deg,var(--rose-mid),var(--rose-deep));color:white;border:none;border-radius:18px;font-family:'Inter',sans-serif;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 8px 24px rgba(192,80,112,.35);transition:all .2s;letter-spacing:.3px;position:relative;overflow:hidden}
+.save-btn::after{content:'';position:absolute;inset:0;background:white;opacity:0;transition:opacity .2s}
+.save-btn:active::after{opacity:.15}
+.save-btn:active{transform:scale(.98)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--ink);color:white;padding:13px 28px;border-radius:30px;font-size:13px;font-weight:500;z-index:9999;transition:transform .35s cubic-bezier(.34,1.56,.64,1);white-space:nowrap;box-shadow:0 8px 24px rgba(44,26,32,.3)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ── RIPPLE ── */
+.ripple{position:absolute;border-radius:50%;background:rgba(192,80,112,.18);transform:scale(0);animation:rippleAnim .5s linear;pointer-events:none}
+@keyframes rippleAnim{to{transform:scale(4);opacity:0}}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-curl">🌀</div>
+  <div class="loader-text">Blowout Pro</div>
+</div>
+
+<!-- FLOATING PETALS -->
+<div class="petal-bg" id="petals"></div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-ring r1"></div>
+  <div class="hero-ring r2"></div>
+  <div class="hero-ring r3"></div>
+  <div class="hero-eyebrow">🌸 Pinterest #1 Trend 2026</div>
+  <h1 class="hero-title">90s Blowout<br><em>Pro Planner</em></h1>
+  <p class="hero-sub">Fix frizz, boost volume & build your perfect blowout routine — all in one place</p>
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">900%</div>
+      <div class="stat-label">Pin Surge</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat">
+      <div class="stat-num">6</div>
+      <div class="stat-label">Hair Fixes</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat">
+      <div class="stat-num">∞</div>
+      <div class="stat-label">Glam Days</div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav-wrap">
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="switchPage('problems',this)">🔍 Fix Issues</div>
+    <div class="nav-tab" onclick="switchPage('routine',this)">✨ Routine</div>
+    <div class="nav-tab" onclick="switchPage('calendar',this)">📅 Schedule</div>
+    <div class="nav-tab" onclick="switchPage('moisture',this)">💧 Moisture</div>
+    <div class="nav-tab" onclick="switchPage('products',this)">🧴 Products</div>
+    <div class="nav-tab" onclick="switchPage('journal',this)">📓 Journal</div>
+    <div class="nav-tab" onclick="switchPage('progress',this)">🏆 Progress</div>
+  </div>
+</div>
+
+<!-- PAGE: PROBLEMS -->
+<div class="page active" id="page-problems">
+  <div class="s">
+    <div class="s-head">
+      <div class="s-title">Hair Problem Fixer</div>
+      <div class="s-sub">Tap your issue — get instant solutions tailored for you</div>
+    </div>
+    <div class="problem-grid" id="problem-grid"></div>
+  </div>
+  <div class="save-wrap"><button class="save-btn" onclick="saveToast('Problems logged!')">Save My Hair Profile</button></div>
+</div>
+
+<!-- PAGE: ROUTINE -->
+<div class="page" id="page-routine">
+  <div class="s">
+    <div class="s-head">
+      <div class="s-title">Blowout Routine</div>
+      <div class="s-sub">Your step-by-step guide — tap each step when done</div>
+    </div>
+    <div class="routine-steps" id="routine-steps"></div>
+  </div>
+  <div class="save-wrap"><button class="save-btn" onclick="saveToast('Routine saved!')">Mark Day Complete ✓</button></div>
+</div>
+
+<!-- PAGE: CALENDAR -->
+<div class="page" id="page-calendar">
+  <div class="s">
+    <div class="s-head">
+      <div class="s-title">Weekly Schedule</div>
+      <div class="s-sub">Plan wash days, blowout days & rest days</div>
+    </div>
+    <div class="wash-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#f8bbd0"></div>Blowout Day</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#E07090"></div>Wash Day</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#f5e6ea"></div>Rest Day</div>
+    </div>
+    <div class="week-grid" id="week-grid"></div>
+    <div class="s-head" style="margin-top:8px">
+      <div class="s-title" style="font-size:18px">This Week's Plan</div>
+    </div>
+    <div id="week-plan" style="display:flex;flex-direction:column;gap:10px"></div>
+  </div>
+  <div class="save-wrap"><button class="save-btn" onclick="saveToast('Schedule saved!')">Save Schedule</button></div>
+</div>
+
+<!-- PAGE: MOISTURE -->
+<div class="page" id="page-moisture">
+  <div class="s">
+    <div class="s-head">
+      <div class="s-title">Moisture Balance</div>
+      <div class="s-sub">Track hydration — the secret to bouncy, frizz-free blowouts</div>
+    </div>
+    <div class="moisture-display">
+      <div class="moisture-ring-wrap">
+        <svg class="moisture-svg" viewBox="0 0 120 120">
+          <defs>
+            <linearGradient id="mGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color:#f8bbd0"/>
+              <stop offset="100%" style="stop-color:#C05070"/>
+            </linearGradient>
+          </defs>
+          <circle class="moisture-track" cx="60" cy="60" r="56"/>
+          <circle class="moisture-fill" id="mFill" cx="60" cy="60" r="56"/>
+        </svg>
+        <div class="moisture-label">
+          <div class="moisture-pct" id="mPct">0%</div>
+          <div class="moisture-word" id="mWord">Loading</div>
+        </div>
+      </div>
+      <div class="moisture-title">Hair Moisture Index</div>
+      <div class="moisture-sub" id="mAdvice">Adjust sliders to track your hair health</div>
+    </div>
+    <div class="moisture-sliders" id="moisture-sliders"></div>
+  </div>
+  <div class="save-wrap"><button class="save-btn" onclick="saveToast('Moisture log saved!')">Save Moisture Log</button></div>
+</div>
+
+<!-- PAGE: PRODUCTS -->
+<div class="page" id="page-products">
+  <div class="s">
+    <div class="s-head">
+      <div class="s-title">Product Tracker</div>
+      <div class="s-sub">Log what you use, rate what works, ditch what doesn't</div>
+    </div>
+    <div class="product-cards" id="product-cards"></div>
+  </div>
+  <div class="save-wrap"><button class="save-btn" onclick="saveToast('Products saved!')">Save Product Log</button></div>
+</div>
+
+<!-- PAGE: JOURNAL -->
+<div class="page" id="page-journal">
+  <div class="s">
+    <div class="s-head">
+      <div class="s-title">Hair Journal</div>
+      <div class="s-sub">Track mood, progress & what's working for you</div>
+    </div>
+    <div class="s-title" style="font-size:15px;margin-bottom:12px">How's your hair today?</div>
+    <div class="mood-row" id="mood-row"></div>
+    <textarea class="journal-box" id="journal-box" placeholder="Today my blowout lasted... I noticed my hair felt... The product that really worked was... My roots were..." maxlength="500" oninput="updateChar(this)"></textarea>
+    <div class="char-count" id="char-count">0 / 500</div>
+    <div style="height:16px"></div>
+    <div class="s-title" style="font-size:15px;margin-bottom:12px">Before & After Notes</div>
+    <textarea class="journal-box" style="min-height:80px" placeholder="Before blowout: my hair was..." maxlength="300"></textarea>
+    <div style="height:10px"></div>
+    <textarea class="journal-box" style="min-height:80px" placeholder="After blowout: my hair felt..." maxlength="300"></textarea>
+  </div>
+  <div class="save-wrap"><button class="save-btn" onclick="saveToast('Journal entry saved! 📓')">Save Journal Entry</button></div>
+</div>
+
+<!-- PAGE: PROGRESS -->
+<div class="page" id="page-progress">
+  <div class="s">
+    <div class="s-head">
+      <div class="s-title">Your Progress</div>
+      <div class="s-sub">Every great hair day starts with consistency</div>
+    </div>
+    <div class="progress-hero">
+      <div class="streak-num" id="streak-num">7</div>
+      <div class="streak-label">Day Streak 🔥</div>
+      <div class="streak-sub">You're building an amazing routine!</div>
+      <div class="week-bars" id="week-bars"></div>
+    </div>
+    <div class="s-title" style="font-size:18px;margin-bottom:14px">Achievements</div>
+    <div class="achievements" id="achievements"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──
+const PROBLEMS = [
+  {icon:'💨', name:'Flat & No Volume', hint:'Roots fall flat after blowout',
+   fixes:['Use a volumizing mousse on damp roots before drying','Dry hair upside-down for the first 3 minutes','Lift sections with round brush from the root','Finish with cool air blast — locks in lift','Avoid heavy conditioner near roots']},
+  {icon:'🌧️', name:'Frizz & Flyaways', hint:'Hair puffs up in humidity',
+   fixes:['Apply anti-humidity serum before ANY heat','Blowdry downward — always follow the cuticle','Use ionic dryer — it breaks water molecules faster','Seal with cool air at the end to close cuticle','Sleep on silk pillowcase to reduce overnight frizz']},
+  {icon:'🔥', name:'Heat Damage', hint:'Brittle, dry or breaking hair',
+   fixes:['Always use heat protectant rated for your temp','Keep dryer 6 inches from hair — never touch','Use medium heat, not maximum','Deep condition weekly with protein mask','Take heat-free days — alternate with air drying']},
+  {icon:'⏰', name:'Blowout Doesn\'t Last', hint:'Style drops by midday',
+   fixes:['Dry hair 100% — even 10% moisture = collapse','Use setting spray after blowout','Wrap hair in silk scarf overnight to preserve','Avoid touching hair for 20 mins after styling','Dry shampoo at roots refreshes next-day volume']},
+  {icon:'✂️', name:'Split Ends', hint:'Hair looks ragged at tips',
+   fixes:['Trim every 8–10 weeks — no shortcut here','Apply bond repair serum (Olaplex style) weekly','Stop brushing wet hair — use wide tooth comb only','Micro-trim at home with sharp scissors if needed','Coat ends with hair oil before blowdrying']},
+  {icon:'🧴', name:'Product Buildup', hint:'Hair feels heavy or waxy',
+   fixes:['Clarifying shampoo once every 2 weeks','Avoid silicone-heavy products — they layer up','Rinse with lukewarm water, never hot','Apple cider vinegar rinse resets the scalp pH','Use lightweight serums, not creams, for blowouts']},
+];
+
+const ROUTINE_STEPS = [
+  {num:1, name:'Towel dry gently', desc:'Press — never rub — hair with microfiber towel. Rubbing = frizz.', tag:'5 min'},
+  {num:2, name:'Apply heat protectant', desc:'Spray evenly from mid-length to ends while hair is still damp.', tag:'Essential'},
+  {num:3, name:'Rough dry 70%', desc:'Blast hair on medium heat, moving constantly. Get it mostly dry.', tag:'8–10 min'},
+  {num:4, name:'Section into 4 parts', desc:'Clip up top sections. Work bottom-up for even, controlled volume.', tag:'2 min'},
+  {num:5, name:'Round brush section by section', desc:'Roll brush at roots, tension through ends, aim dryer downward.', tag:'15–20 min'},
+  {num:6, name:'Cool shot to set', desc:'Blast each section with cold air for 5 seconds. Locks style in place.', tag:'Key step'},
+  {num:7, name:'Shine serum on ends', desc:'One pump, emulsify between palms, press onto ends only.', tag:'Finish'},
+];
+
+const DAYS = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+const MOISTURE_ITEMS = [
+  {id:'hydration', label:'Hydration Level 💧', emoji:'💧'},
+  {id:'protein', label:'Protein Balance 🥚', emoji:'🥚'},
+  {id:'elasticity', label:'Elasticity 🌿', emoji:'🌿'},
+  {id:'porosity', label:'Low Porosity 🔒', emoji:'🔒'},
+];
+const PRODUCTS = [
+  {icon:'🧴', name:'Shampoo', cat:'Cleanse'},
+  {icon:'💆', name:'Conditioner', cat:'Hydrate'},
+  {icon:'🛡️', name:'Heat Protectant', cat:'Protect'},
+  {icon:'🌀', name:'Styling Mousse', cat:'Volume'},
+  {icon:'✨', name:'Shine Serum', cat:'Finish'},
+  {icon:'🌬️', name:'Dry Shampoo', cat:'Refresh'},
+];
+const MOODS = ['😍','😊','😐','😤','😢'];
+const MOOD_LABELS = ['Obsessed','Good','Okay','Frustrated','Sad'];
+const ACHIEVEMENTS = [
+  {icon:'🔥', name:'7-Day Streak', desc:'7 days in a row', unlocked:true},
+  {icon:'💧', name:'Moisture Queen', desc:'Perfect moisture 5x', unlocked:true},
+  {icon:'✂️', name:'No Heat Hero', desc:'3 heat-free days', unlocked:false},
+  {icon:'⭐', name:'Product Expert', desc:'Rate 10 products', unlocked:false},
+];
+
+// ── INIT ──
+window.addEventListener('load', () => {
+  setTimeout(()=>{document.getElementById('loader').classList.add('hide')},1400);
+  buildPetals();
+  buildProblems();
+  buildRoutine();
+  buildCalendar();
+  buildMoisture();
+  buildProducts();
+  buildMoods();
+  buildProgress();
+});
+
+// Petals
+function buildPetals() {
+  const wrap = document.getElementById('petals');
+  const symbols = ['🌸','✿','꽃','·','°'];
+  for(let i=0;i<14;i++){
+    const p = document.createElement('div');
+    p.className='petal';
+    p.textContent = symbols[Math.floor(Math.random()*3)];
+    p.style.left = Math.random()*100+'%';
+    p.style.animationDuration = (12+Math.random()*18)+'s';
+    p.style.animationDelay = (Math.random()*15)+'s';
+    p.style.fontSize = (10+Math.random()*10)+'px';
+    wrap.appendChild(p);
+  }
+}
+
+// Problems
+function buildProblems(){
+  const grid = document.getElementById('problem-grid');
+  PROBLEMS.forEach((p,i)=>{
+    const el = document.createElement('div');
+    el.className='problem-card';
+    el.innerHTML=`
+      <div class="pc-header" onclick="toggleProblem(this.parentElement,${i})">
+        <div class="pc-icon">${p.icon}</div>
+        <div class="pc-info">
+          <div class="pc-name">${p.name}</div>
+          <div class="pc-hint">${p.hint}</div>
+        </div>
+        <div class="pc-arrow">▼</div>
+      </div>
+      <div class="pc-body">
+        <div class="pc-inner">
+          <div class="severity-row">
+            <div class="sev-label">Severity</div>
+            <div class="sev-dots">
+              ${[1,2,3,4,5].map(n=>`<div class="sev-dot" onclick="setSev(this,${n})">${n}</div>`).join('')}
+            </div>
+          </div>
+          <div class="fix-list">
+            <div class="fix-title">✦ Solutions</div>
+            ${p.fixes.map(f=>`<div class="fix-item"><div class="fix-dot"></div><span>${f}</span></div>`).join('')}
+          </div>
+        </div>
+      </div>`;
+    grid.appendChild(el);
+  });
+}
+function toggleProblem(card){
+  card.classList.toggle('open');
+}
+function setSev(dot,n){
+  const dots = dot.parentElement.querySelectorAll('.sev-dot');
+  dots.forEach((d,i)=>d.classList.toggle('active',i<n));
+}
+
+// Routine
+function buildRoutine(){
+  const wrap = document.getElementById('routine-steps');
+  ROUTINE_STEPS.forEach((s,i)=>{
+    const el = document.createElement('div');
+    el.className='r-step';
+    el.innerHTML=`
+      <div class="r-step-left">
+        <div class="r-num">${s.num}</div>
+        <div class="r-line"></div>
+      </div>
+      <div class="r-content">
+        <div class="r-name">${s.name}</div>
+        <div class="r-desc">${s.desc}</div>
+        <div class="r-tag">${s.tag}</div>
+      </div>
+      <div class="r-check"><div class="r-check-icon">✓</div></div>`;
+    el.onclick=()=>el.classList.toggle('done');
+    wrap.appendChild(el);
+  });
+}
+
+// Calendar
+function buildCalendar(){
+  const grid = document.getElementById('week-grid');
+  const plan = document.getElementById('week-plan');
+  const today = new Date();
+  const startOfWeek = new Date(today);
+  startOfWeek.setDate(today.getDate()-today.getDay());
+  const types=['rest','blowout','wash','blowout','rest','wash','blowout'];
+  const typeLabels={'rest':'😴 Rest Day','blowout':'💨 Blowout Day','wash':'🚿 Wash Day'};
+  const typeColors={'rest':'#fce4ec','blowout':'#f8bbd0','wash':'#E07090'};
+  for(let i=0;i<7;i++){
+    const d=new Date(startOfWeek);
+    d.setDate(startOfWeek.getDate()+i);
+    const isToday=d.toDateString()===today.toDateString();
+    const cell=document.createElement('div');
+    cell.className='day-cell'+(isToday?' today':'')+(types[i]==='wash'?' wash':'');
+    cell.style.setProperty('--color',typeColors[types[i]]);
+    cell.innerHTML=`<span class="day-name">${DAYS[i]}</span><span class="day-num">${d.getDate()}</span>`;
+    if(i>0&&i<6) cell.classList.add('has-data');
+    cell.onclick=()=>cell.classList.toggle('wash');
+    grid.appendChild(cell);
+    const planItem=document.createElement('div');
+    planItem.style.cssText='background:white;border:1.5px solid rgba(192,80,112,.12);border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:12px';
+    planItem.innerHTML=`<div style="width:10px;height:10px;border-radius:3px;background:${typeColors[types[i]]};flex-shrink:0"></div><div style="flex:1"><div style="font-size:13px;font-weight:600">${DAYS[i]} ${d.getDate()}</div><div style="font-size:11px;color:#b07080">${typeLabels[types[i]]}</div></div>${isToday?'<div style="font-size:10px;background:#fce4ec;color:#C05070;padding:4px 10px;border-radius:20px;font-weight:600">TODAY</div>':''}`;
+    plan.appendChild(planItem);
+  }
+}
+
+// Moisture
+let moistureVals={hydration:50,protein:50,elasticity:50,porosity:50};
+function buildMoisture(){
+  const wrap=document.getElementById('moisture-sliders');
+  MOISTURE_ITEMS.forEach(item=>{
+    const div=document.createElement('div');
+    div.className='ms-row';
+    div.innerHTML=`
+      <div class="ms-top">
+        <div class="ms-label">${item.label}</div>
+        <div class="ms-val" id="mv-${item.id}">50</div>
+      </div>
+      <input type="range" min="0" max="100" value="50" oninput="updateMoisture('${item.id}',this.value,this)">`;
+    wrap.appendChild(div);
+  });
+  updateMoistureRing();
+}
+function updateMoisture(id,val,input){
+  moistureVals[id]=parseInt(val);
+  document.getElementById('mv-'+id).textContent=val;
+  const pct=parseInt(val)/100;
+  input.style.setProperty('--pct',val+'%');
+  updateMoistureRing();
+}
+function updateMoistureRing(){
+  const avg=Object.values(moistureVals).reduce((a,b)=>a+b,0)/4;
+  const circumference=352;
+  const offset=circumference*(1-avg/100);
+  document.getElementById('mFill').style.strokeDashoffset=offset;
+  document.getElementById('mPct').textContent=Math.round(avg)+'%';
+  let word,advice;
+  if(avg<30){word='Dry';advice='Your hair is thirsty! Deep condition ASAP.';}
+  else if(avg<55){word='Low';advice='Add a hydrating mask 2x this week.';}
+  else if(avg<75){word='Good';advice='You\'re on track — keep up the routine!';}
+  else{word='Hydrated';advice='Your hair is thriving. Gorgeous blowout ahead! 🌸';}
+  document.getElementById('mWord').textContent=word;
+  document.getElementById('mAdvice').textContent=advice;
+}
+
+// Products
+function buildProducts(){
+  const wrap=document.getElementById('product-cards');
+  PRODUCTS.forEach((p,pi)=>{
+    const card=document.createElement('div');
+    card.className='prod-card';
+    card.innerHTML=`
+      <div class="prod-top">
+        <div class="prod-icon">${p.icon}</div>
+        <div class="prod-meta">
+          <div class="prod-name">${p.name}</div>
+          <div class="prod-cat">${p.cat}</div>
+        </div>
+        <div class="prod-stars" id="stars-${pi}">
+          ${[1,2,3,4,5].map(n=>`<span class="prod-star" onclick="rateProd(${pi},${n})">★</span>`).join('')}
+        </div>
+      </div>
+      <input class="prod-input" placeholder="Brand name or product (e.g. Dyson Supersonic)" type="text">`;
+    wrap.appendChild(card);
+  });
+}
+function rateProd(pi,n){
+  const stars=document.getElementById('stars-'+pi).querySelectorAll('.prod-star');
+  stars.forEach((s,i)=>s.classList.toggle('lit',i<n));
+}
+
+// Moods
+function buildMoods(){
+  const row=document.getElementById('mood-row');
+  MOODS.forEach((m,i)=>{
+    const btn=document.createElement('div');
+    btn.className='mood-btn';
+    btn.innerHTML=`<span class="mood-emoji">${m}</span><span class="mood-label">${MOOD_LABELS[i]}</span>`;
+    btn.onclick=()=>{row.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('sel'));btn.classList.add('sel');};
+    row.appendChild(btn);
+  });
+}
+function updateChar(el){
+  document.getElementById('char-count').textContent=el.value.length+' / 500';
+}
+
+// Progress
+function buildProgress(){
+  const bars=document.getElementById('week-bars');
+  const vals=[85,40,100,60,90,70,30];
+  DAYS.forEach((d,i)=>{
+    const w=document.createElement('div');
+    w.className='bar-wrap';
+    w.innerHTML=`<div class="bar-bg"><div class="bar-fill" style="height:0%" data-h="${vals[i]}%"></div></div><div class="bar-day">${d}</div>`;
+    bars.appendChild(w);
+  });
+  setTimeout(()=>{
+    document.querySelectorAll('.bar-fill').forEach(b=>b.style.height=b.dataset.h);
+  },300);
+  const ach=document.getElementById('achievements');
+  ACHIEVEMENTS.forEach(a=>{
+    const card=document.createElement('div');
+    card.className='ach-card '+(a.unlocked?'unlocked':'locked');
+    card.innerHTML=`<div class="ach-icon">${a.icon}</div><div class="ach-name">${a.name}</div><div class="ach-desc">${a.desc}</div>`;
+    ach.appendChild(card);
+  });
+}
+
+// Navigation
+function switchPage(id,tab){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  tab.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// Toast
+function saveToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent='✨ '+msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2600);
+}
+</script>
+</body>
+</html>
